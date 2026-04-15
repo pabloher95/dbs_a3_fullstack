@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { Album, SavedAlbum } from "@/lib/types";
 
 interface AlbumCardProps {
@@ -26,6 +27,9 @@ export default function AlbumCard({
   const [imgError, setImgError] = useState(false);
   const [saving, setSaving] = useState(false);
   const saved = album as SavedAlbum;
+  const detailHref = saved.id
+    ? `/album/${saved.id}`
+    : `/album/mb/${album.musicbrainz_id}`;
 
   const handleSave = async () => {
     if (!onSave || isSaved) return;
@@ -36,32 +40,36 @@ export default function AlbumCard({
 
   return (
     <div className="rounded-lg bg-zinc-800 border border-zinc-700 overflow-hidden hover:border-zinc-600 transition-colors">
-      <div className="relative aspect-square bg-zinc-900">
-        {album.cover_art_url && !imgError ? (
-          <Image
-            src={album.cover_art_url}
-            alt={album.title}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 50vw, 25vw"
-            onError={() => setImgError(true)}
-            unoptimized
-          />
-        ) : (
-          <div className="flex items-center justify-center h-full text-4xl text-zinc-600">
-            💿
-          </div>
-        )}
-        {showActions && saved.listened && (
-          <div className="absolute top-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded-full">
-            Listened
-          </div>
-        )}
-      </div>
+      <LinkWrapper href={detailHref}>
+        <div className="relative aspect-square bg-zinc-900">
+          {album.cover_art_url && !imgError ? (
+            <Image
+              src={album.cover_art_url}
+              alt={album.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 50vw, 25vw"
+              onError={() => setImgError(true)}
+              unoptimized
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-4xl text-zinc-600">
+              💿
+            </div>
+          )}
+          {showActions && saved.listened && (
+            <div className="absolute top-2 right-2 bg-green-600 text-white text-xs px-2 py-1 rounded-full">
+              Listened
+            </div>
+          )}
+        </div>
+      </LinkWrapper>
       <div className="p-3">
-        <h3 className="font-semibold text-sm truncate" title={album.title}>
-          {album.title}
-        </h3>
+        <LinkWrapper href={detailHref}>
+          <h3 className="font-semibold text-sm truncate hover:text-amber-400 transition-colors" title={album.title}>
+            {album.title}
+          </h3>
+        </LinkWrapper>
         <p className="text-xs text-zinc-400 truncate">{album.artist}</p>
         {album.release_date && (
           <p className="text-xs text-zinc-500 mt-1">
@@ -138,4 +146,14 @@ export default function AlbumCard({
       </div>
     </div>
   );
+}
+
+function LinkWrapper({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return <Link href={href}>{children}</Link>;
 }
